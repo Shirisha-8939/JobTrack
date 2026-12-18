@@ -12,6 +12,15 @@ const allowedStatuses = [
     "Rejected"
 ];
 
+const fieldLimits = {
+    company: 120,
+    role: 120,
+    status: 20,
+    jobLink: 2048,
+    location: 120,
+    notes: 2000
+};
+
 // Validate job data
 const validateJob = (req, res, next) => {
     const { company, role, status } = req.body;
@@ -28,9 +37,23 @@ const validateJob = (req, res, next) => {
         });
     }
 
+    if (company.trim().length > fieldLimits.company) {
+        return res.status(400).json({
+            message: `Company name must be ${fieldLimits.company} characters or fewer.`
+        });
+    }
+
+    if (role.trim().length > fieldLimits.role) {
+        return res.status(400).json({
+            message: `Job role must be ${fieldLimits.role} characters or fewer.`
+        });
+    }
+
     if (
         status !== undefined &&
-        !allowedStatuses.includes(status)
+        (typeof status !== "string" ||
+            status.length > fieldLimits.status ||
+            !allowedStatuses.includes(status))
     ) {
         return res.status(400).json({
             message: "Invalid application status."
@@ -39,6 +62,47 @@ const validateJob = (req, res, next) => {
 
     req.body.company = company.trim();
     req.body.role = role.trim();
+
+    for (const field of ["jobLink", "location", "notes"]) {
+        if (req.body[field] === undefined) {
+            continue;
+        }
+
+        if (typeof req.body[field] !== "string") {
+            return res.status(400).json({
+                message: `${field} must be a string.`
+            });
+        }
+
+        const value = req.body[field].trim();
+        if (value.length > fieldLimits[field]) {
+            return res.status(400).json({
+                message: `${field} must be ${fieldLimits[field]} characters or fewer.`
+            });
+        }
+
+        if (field === "jobLink" && value) {
+            let url;
+            try {
+                url = new URL(value);
+            } catch (error) {
+                return res.status(400).json({
+                    message: "Job link must be a valid HTTP or HTTPS URL."
+                });
+            }
+
+            if (
+                !["http:", "https:"].includes(url.protocol) ||
+                !url.hostname
+            ) {
+                return res.status(400).json({
+                    message: "Job link must be a valid HTTP or HTTPS URL."
+                });
+            }
+        }
+
+        req.body[field] = value;
+    }
 
     next();
 };
