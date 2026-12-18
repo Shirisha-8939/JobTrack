@@ -58,7 +58,10 @@ JobTrack/
 │   ├── server.js
 │   └── package.json
 ├── screenshots/
-│   └── dashboard.png
+│   ├── dashboard.png
+│   ├── applications.png
+│   ├── add-job.png
+│   └── settings.png
 ├── .gitignore
 └── README.md
 ```
@@ -193,6 +196,18 @@ AI assistance supported development and review. Implementation decisions and man
 ### Dashboard
 
 ![JobTrack Dashboard](screenshots/dashboard.png)
+
+### My Applications
+
+![JobTrack My Applications](screenshots/applications.png)
+
+### Add Job Form
+
+![JobTrack Add Job Form](screenshots/add-job.png)
+
+### Settings
+
+![JobTrack Settings](screenshots/settings.png)
 
 ## Current Limitations
 
